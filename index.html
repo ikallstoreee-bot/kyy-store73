@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALZX STORE SHOP - Premium Digital Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #001a33;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+    padding-top: 70px;
+  }
+
+  /* ===== BACKGROUND BIRU MENYALA ===== */
+  .bg-animated {
+    position: fixed; inset: 0; z-index: -2;
+    background: radial-gradient(circle at 20% 20%, #0066ff 0%, #001a33 45%),
+                radial-gradient(circle at 80% 80%, #00aaff 0%, transparent 50%),
+                linear-gradient(135deg, #000d1a 0%, #002b55 50%, #001a33 100%);
+    pointer-events: none;
+  }
+  .bg-animated::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 10% 30%, rgba(0,150,255,0.6), transparent 40%),
+                radial-gradient(circle at 90% 70%, rgba(0,200,255,0.5), transparent 40%);
+    animation: pulseGlow 6s ease-in-out infinite;
+  }
+  @keyframes pulseGlow { 0%,100% { opacity:.6; transform:scale(1); } 50% { opacity:1; transform:scale(1.1); } }
+
+  .grid-overlay {
+    position: fixed; inset:0; z-index:-1;
+    background-image: linear-gradient(rgba(0,180,255,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,180,255,0.06) 1px, transparent 1px);
+    background-size: 50px 50px; pointer-events:none;
+  }
+
+  /* ===== TOMBOL MENU KIRI ATAS & SIDEBAR ===== */
+  .menu-btn-floating {
+    position: fixed; top: 15px; left: 15px; z-index: 1001;
+    background: rgba(0, 40, 80, 0.8); backdrop-filter: blur(10px);
+    border: 1px solid #00e5ff; color: #00e5ff;
+    width: 45px; height: 45px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; cursor: pointer; transition: 0.3s;
+    box-shadow: 0 0 15px rgba(0,200,255,0.5);
+  }
+  .menu-btn-floating:hover, .menu-btn-floating.active {
+    background: #00e5ff; color: #001a33;
+  }
+
+  /* Sidebar Menu */
+  .sidebar {
+    position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
+    background: rgba(0, 15, 35, 0.95); backdrop-filter: blur(20px);
+    border-right: 2px solid #00e5ff; z-index: 1000;
+    transition: left 0.4s ease; padding: 80px 20px 20px;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sidebar.active { left: 0; }
+
+  .sidebar-logo {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.2rem;
+    background: linear-gradient(90deg, #00e5ff, #0066ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 20px; text-align: center; padding-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 200, 255, 0.3);
+  }
+
+  .sidebar a, .sidebar button {
+    text-decoration: none; color: #fff; font-weight: 600; font-size: 1rem;
+    padding: 12px 15px; border-radius: 10px; transition: 0.3s;
+    display: flex; align-items: center; gap: 12px; 
+    background: transparent; border: none; cursor: pointer; width: 100%; text-align: left;
+    font-family: 'Poppins', sans-serif;
+  }
+  .sidebar a:hover, .sidebar button:hover { 
+    background: rgba(0, 200, 255, 0.15); color: #00e5ff; padding-left: 20px; 
+  }
+  .sidebar .btn-logout { color: #ff5500; margin-top: auto; border: 1px solid rgba(255, 85, 0, 0.3); justify-content: center;}
+  .sidebar .btn-logout:hover { background: rgba(255, 50, 50, 0.2); color: #ff5500; padding-left: 15px;}
+
+  /* Overlay gelap saat menu kebuka */
+  .sidebar-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+    z-index: 999; opacity: 0; pointer-events: none; transition: 0.4s;
+  }
+  .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+  /* ===== BUTTON MEWAH ===== */
+  .btn-lux {
+    position: relative; padding: 12px 28px; border: none; border-radius: 50px;
+    background: linear-gradient(135deg, #0066ff, #00c3ff); color: #fff;
+    font-family:'Poppins',sans-serif; font-weight: 600; font-size: .9rem; cursor: pointer;
+    transition: all .35s ease;
+    box-shadow: 0 0 15px rgba(0,150,255,0.6), inset 0 0 10px rgba(255,255,255,0.15);
+    overflow: hidden; text-decoration:none; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn-lux::before {
+    content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left .6s;
+  }
+  .btn-lux:hover::before { left:100%; }
+  .btn-lux:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 30px rgba(0,200,255,0.9); }
+
+  .btn-gold { background: linear-gradient(135deg, #ffd700, #ff9500); color:#001a33; box-shadow: 0 0 20px rgba(255,200,0,0.7); }
+  
+  /* Tombol WA */
+  .btn-wa { 
+    background: linear-gradient(135deg, #25D366, #128C7E); 
+    color:#fff !important; 
+    box-shadow: 0 0 20px rgba(37,211,102,0.7); 
+    width:100%; margin-top:10px; z-index: 10; display: flex; cursor: pointer;
+  }
+
+  /* ===== HERO ===== */
+  .hero { text-align:center; padding: 30px 20px 40px; position:relative; }
+  .hero h1 {
+    font-family:'Orbitron',sans-serif; font-size: clamp(1.8rem, 5vw, 3rem); font-weight:900; margin-bottom: 15px;
+    background: linear-gradient(90deg, #00e5ff, #fff, #00aaff, #00e5ff); background-size: 300% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shine 4s linear infinite; letter-spacing: 2px;
+  }
+  .hero p { max-width: 700px; margin: 0 auto 25px; color: #9fd8ff; font-size: 1rem; line-height: 1.6; }
+  .hero-glow { position:absolute; width:300px; height:300px; background: radial-gradient(circle, rgba(0,150,255,0.4), transparent 70%); border-radius:50%; top:50%; left:50%; transform: translate(-50%,-50%); z-index:-1; animation: pulseGlow 5s ease-in-out infinite; filter: blur(40px); pointer-events: none; }
+
+  /* ===== CONTAINER & TITLE ===== */
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .section-title { font-family:'Orbitron',sans-serif; font-size: 1.5rem; text-align:center; margin: 40px 0 30px; color:#00e5ff; text-shadow: 0 0 20px rgba(0,200,255,0.7); letter-spacing: 1px; }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 20px; margin-bottom: 30px; }
+  .card { background: rgba(0,30,60,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(0,170,255,0.3); border-radius: 20px; padding: 25px 20px; transition: all .4s ease; position:relative; overflow:hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height: 3px; background: linear-gradient(90deg, #00e5ff, #0066ff, #00e5ff); background-size: 200% auto; animation: shine 2s linear infinite; }
+  .card:hover { transform: translateY(-5px); border-color: #00c3ff; box-shadow: 0 0 40px rgba(0,180,255,0.5); }
+  .card-icon { font-size: 2rem; margin-bottom: 15px; background: linear-gradient(135deg,#00e5ff,#0066ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card h3 { font-family:'Orbitron',sans-serif; color:#fff; margin-bottom: 10px; font-size:1rem; }
+  .card p { color:#8fc9f0; font-size:.85rem; line-height:1.5; margin-bottom: 15px; }
+  .stat { font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:900; color:#00e5ff; text-shadow: 0 0 15px rgba(0,200,255,0.7); margin-bottom: 15px; }
+
+  /* ===== PRODUK LIST ===== */
+  .apk-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 20px; }
+  .apk-card { background: linear-gradient(145deg, rgba(0,40,80,0.7), rgba(0,20,50,0.7)); border:1px solid rgba(0,170,255,0.3); border-radius: 20px; padding: 25px 20px; text-align:center; transition:.4s; backdrop-filter: blur(10px); position:relative; display:flex; flex-direction:column; justify-content:space-between; }
+  .apk-card:hover { transform: translateY(-5px); border-color:#00e5ff; box-shadow: 0 0 35px rgba(0,200,255,0.6); }
+  .apk-icon { width:60px; height:60px; margin:0 auto 15px; border-radius:15px; background: linear-gradient(135deg,#0066ff,#00e5ff); display:flex; align-items:center; justify-content:center; font-size:1.8rem; box-shadow: 0 0 25px rgba(0,180,255,0.8); }
+  .apk-card h4 { font-family:'Orbitron',sans-serif; font-size:1.1rem; margin-bottom:8px; color:#fff; }
+  .apk-desc { color:#8fc9f0; font-size:.85rem; margin-bottom:15px; line-height:1.5; flex-grow:1; }
+  .price { font-family:'Orbitron',sans-serif; font-size:1.3rem; font-weight:900; color:#ffd700; text-shadow: 0 0 15px rgba(255,200,0,0.6); margin-bottom:15px; }
+  .badge { position:absolute; top:15px; right:15px; background: linear-gradient(135deg,#ff0055,#ff5500); color:#fff; padding: 4px 12px; border-radius: 20px; font-size:.7rem; font-weight:700; box-shadow: 0 0 15px rgba(255,50,50,0.7); }
+
+  /* ===== SPAM TOOLS ===== */
+  .tools-section { background: rgba(0,20,50,0.6); border:1px solid rgba(0,170,255,0.3); border-radius: 25px; padding: 30px 20px; backdrop-filter: blur(15px); margin-bottom: 40px; }
+  .tool-box { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:20px; }
+  .tool-item { background: linear-gradient(145deg, rgba(0,50,100,0.5), rgba(0,20,50,0.5)); border:1px solid rgba(0,150,255,0.4); border-radius:18px; padding:20px; transition:.3s; }
+  .tool-item:hover { border-color:#00e5ff; box-shadow:0 0 25px rgba(0,200,255,0.4); }
+  .tool-item h4 { font-family:'Orbitron',sans-serif; color:#00e5ff; margin-bottom:12px; display:flex; align-items:center; gap:10px; font-size:1rem; }
+  .tool-item p { color:#8fc9f0; font-size:.85rem; margin-bottom:15px; line-height:1.5; }
+  .input-field { width:100%; padding: 12px 18px; border-radius: 50px; border:1px solid rgba(0,170,255,0.4); background: rgba(0,10,30,0.7); color:#fff; font-family:'Poppins',sans-serif; margin-bottom:12px; outline:none; transition:.3s; font-size:.9rem; }
+  .input-field:focus { border-color:#00e5ff; box-shadow: 0 0 20px rgba(0,200,255,0.5); }
+  .input-field::placeholder { color:#5a8fb5; }
+
+  /* ===== CONTACT ===== */
+  .contact-section { text-align:center; padding: 40px 20px; background: linear-gradient(135deg, rgba(0,50,100,0.5), rgba(0,20,50,0.5)); border-radius: 25px; border:1px solid rgba(0,170,255,0.3); margin-bottom: 40px; }
+  .contact-section h2 { font-family:'Orbitron',sans-serif; color:#00e5ff; margin-bottom:15px; font-size:1.5rem; }
+  .contact-section p { color:#9fd8ff; margin-bottom:25px; font-size:0.95rem; }
+  .wa-btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; padding: 15px 30px; background: linear-gradient(135deg,#25D366,#128C7E); border-radius: 50px; color:#fff; text-decoration:none; font-weight:700; font-size:1rem; box-shadow: 0 0 30px rgba(37,211,102,0.7); transition:.35s; width: 100%; max-width: 400px; }
+  .wa-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 0 50px rgba(37,211,102,1); }
+
+  /* ===== MODAL QRIS ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+    z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-content {
+    background: linear-gradient(145deg, #002244, #001122);
+    border: 2px solid #00e5ff; border-radius: 25px; padding: 30px 20px;
+    max-width: 400px; width: 100%; text-align: center; position: relative;
+    box-shadow: 0 0 50px rgba(0,200,255,0.6); animation: popIn 0.4s ease;
+  }
+  @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .modal-close { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: #ff0055; cursor: pointer; transition: 0.3s; z-index: 10; }
+  .modal-close:hover { transform: scale(1.2); color: #fff; }
+  .modal-content h3 { font-family: 'Orbitron', sans-serif; color: #00e5ff; margin-bottom: 10px; font-size: 1.2rem; }
+  .modal-content p { color: #9fd8ff; font-size: 0.85rem; margin-bottom: 20px; }
+  .qris-img { width: 100%; max-width: 250px; border-radius: 15px; border: 3px solid #fff; margin-bottom: 20px; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+  .total-bayar { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: #ffd700; margin-bottom: 15px; text-shadow: 0 0 15px rgba(255,200,0,0.7); }
+
+  /* ===== FOOTER ===== */
+  footer { text-align:center; padding: 30px 20px; border-top:1px solid rgba(0,170,255,0.2); color:#5a8fb5; font-size:.85rem; }
+  footer span { color:#00e5ff; }
+
+  /* ===== NOTIF ===== */
+  .notif { position: fixed; top: 70px; right: 20px; background: linear-gradient(135deg,#0066ff,#00c3ff); color:#fff; padding: 15px 25px; border-radius: 15px; box-shadow: 0 0 30px rgba(0,200,255,0.8); font-weight:600; transform: translateX(400px); transition: .5s; z-index: 3000; display:flex; align-items:center; gap:10px; }
+  .notif.show { transform: translateX(0); }
+
+  /* Animasi Reveal */
+  .reveal { opacity:0; transform: translateY(30px); transition: all .8s ease; }
+  .reveal.active { opacity:1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-animated"></div>
+<div class="grid-overlay"></div>
+
+<!-- AUDIO BACKSOUND -->
+<audio id="bgMusic" loop>
+  <source src="https://www.image2url.com/r2/default/audio/1795741348963-f828bffa-d3ce-40d2-919c-f3d7d05dfd6a.mp3" type="audio/mpeg">
+</audio>
+
+<!-- TOMBOL MENU KIRI ATAS -->
+<button class="menu-btn-floating" id="menuBtn" onclick="toggleSidebar()">
+  <i class="fas fa-ellipsis-v"></i>
+</button>
+
+<!-- OVERLAY GELAP -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR MENU -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><i class="fas fa-bolt"></i> KALZX STORE</div>
+  <a href="#dashboard" onclick="toggleSidebar()"><i class="fas fa-chart-line"></i> Dashboard</a>
+  <a href="#apk" onclick="toggleSidebar()"><i class="fas fa-download"></i> Produk</a>
+  <a href="#tools" onclick="toggleSidebar()"><i class="fas fa-tools"></i> Tools</a>
+  <a href="#contact" onclick="toggleSidebar()"><i class="fas fa-headset"></i> Contact</a>
+  <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <h1>KALZX STORE SHOP</h1>
+  <p>Premium Digital Store — Beli APK premium, akses tools spam eksklusif, dan nikmati layanan dashboard canggih dengan teknologi terdepan. Semua dalam satu platform mewah.</p>
+  <a href="#apk" class="btn-lux btn-gold"><i class="fas fa-crown"></i> Mulai Belanja</a>
+</section>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <h2 class="section-title reveal" id="dashboard"><i class="fas fa-chart-line"></i> DASHBOARD</h2>
+  <div class="dashboard">
+    <div class="card reveal">
+      <div class="card-icon"><i class="fas fa-wallet"></i></div>
+      <h3>Saldo Anda</h3>
+      <div class="stat">Rp 250.000</div>
+      <p>Saldo aktif untuk pembelian APK & tools premium.</p>
+      <button class="btn-lux" style="width:100%" onclick="notif('Top up berhasil dibuka!')"><i class="fas fa-plus"></i> Top Up</button>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon"><i class="fas fa-shopping-bag"></i></div>
+      <h3>Total Order</h3>
+      <div class="stat">12</div>
+      <p>Transaksi sukses dalam 30 hari terakhir.</p>
+      <button class="btn-lux" style="width:100%" onclick="notif('Riwayat order dibuka!')"><i class="fas fa-history"></i> Riwayat</button>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon"><i class="fas fa-crown"></i></div>
+      <h3>Status Member</h3>
+      <div class="stat" style="color:#ffd700;">PREMIUM</div>
+      <p>Akses semua fitur eksklusif & tools spam unlimited.</p>
+      <button class="btn-lux btn-gold" style="width:100%" onclick="notif('Anda sudah PREMIUM!')"><i class="fas fa-star"></i> Detail</button>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon"><i class="fas fa-clock"></i></div>
+      <h3>Masa Aktif</h3>
+      <div class="stat">365 Hari</div>
+      <p>Langganan premium aktif sampai tahun depan.</p>
+      <button class="btn-lux" style="width:100%" onclick="notif('Perpanjang langganan!')"><i class="fas fa-sync"></i> Perpanjang</button>
+    </div>
+  </div>
+
+  <!-- LIST PRODUK -->
+  <h2 class="section-title reveal" id="apk"><i class="fas fa-download"></i> LIST PRODUK</h2>
+  <div class="apk-grid">
+    
+    <div class="apk-card reveal">
+      <div class="badge">HOT</div>
+      <div class="apk-icon"><i class="fas fa-key"></i></div>
+      <h4>SC OTP</h4>
+      <p class="apk-desc">Script OTP premium untuk verifikasi otomatis berbagai layanan. Stabil & cepat.</p>
+      <div class="price">Rp 85.000</div>
+      <button class="btn-lux" onclick="openPayment('SC OTP', 85000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="badge">NEW</div>
+      <div class="apk-icon"><i class="fas fa-robot"></i></div>
+      <h4>SC Auto Order</h4>
+      <p class="apk-desc">Script auto order otomatis, cocok untuk reseller. Support multi-platform.</p>
+      <div class="price">Rp 120.000</div>
+      <button class="btn-lux" onclick="openPayment('SC Auto Order', 120000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fas fa-bug"></i></div>
+      <h4>APK Bug DLL</h4>
+      <p class="apk-desc">Koleksi APK bug & DLL premium untuk berbagai keperluan. Update berkala.</p>
+      <div class="price">Rp 95.000</div>
+      <button class="btn-lux" onclick="openPayment('APK Bug DLL', 95000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="badge">PROMO</div>
+      <div class="apk-icon"><i class="fas fa-user-plus"></i></div>
+      <h4>SC Create AM</h4>
+      <p class="apk-desc">Script pembuat akun massal (AM) otomatis dengan sistem anti-blokir.</p>
+      <div class="price">Rp 110.000</div>
+      <button class="btn-lux" onclick="openPayment('SC Create AM', 110000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="badge">MURAH</div>
+      <div class="apk-icon"><i class="fas fa-sim-card"></i></div>
+      <h4>Nokos</h4>
+      <p class="apk-desc">Nomor kosong ready stock untuk verifikasi OTP semua layanan.</p>
+      <div class="price">Rp 15.000</div>
+      <button class="btn-lux" onclick="openPayment('Nokos', 15000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fas fa-phone"></i></div>
+      <h4>Nokos Premium</h4>
+      <p class="apk-desc">Nokos premium dengan garansi aktif, cocok untuk akun penting & bisnis.</p>
+      <div class="price">Rp 35.000</div>
+      <button class="btn-lux" onclick="openPayment('Nokos Premium', 35000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="badge">HOT</div>
+      <div class="apk-icon"><i class="fas fa-server"></i></div>
+      <h4>Panel Pterodactyl</h4>
+      <p class="apk-desc">Panel hosting premium unlimited, support bot WhatsApp, Telegram, & node.js.</p>
+      <div class="price">Rp 75.000</div>
+      <button class="btn-lux" onclick="openPayment('Panel Pterodactyl', 75000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fab fa-whatsapp"></i></div>
+      <h4>Bot WhatsApp</h4>
+      <p class="apk-desc">Script bot WA premium dengan fitur lengkap: auto-reply, broadcast, stiker.</p>
+      <div class="price">Rp 65.000</div>
+      <button class="btn-lux" onclick="openPayment('Bot WhatsApp', 65000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fab fa-telegram"></i></div>
+      <h4>Bot Telegram</h4>
+      <p class="apk-desc">Script bot Telegram premium, support panel, auto order, payment gateway.</p>
+      <div class="price">Rp 70.000</div>
+      <button class="btn-lux" onclick="openPayment('Bot Telegram', 70000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="badge">NEW</div>
+      <div class="apk-icon"><i class="fas fa-code"></i></div>
+      <h4>API Premium</h4>
+      <p class="apk-desc">Akses API premium unlimited: OTP, nokos, & cek khodam. Dokumentasi lengkap.</p>
+      <div class="price">Rp 90.000</div>
+      <button class="btn-lux" onclick="openPayment('API Premium', 90000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fas fa-globe"></i></div>
+      <h4>Source Code Website</h4>
+      <p class="apk-desc">Source code website store premium siap deploy, responsive & SEO friendly.</p>
+      <div class="price">Rp 150.000</div>
+      <button class="btn-lux" onclick="openPayment('Source Code Website', 150000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+    <div class="apk-card reveal">
+      <div class="apk-icon"><i class="fas fa-wrench"></i></div>
+      <h4>Jasa Install</h4>
+      <p class="apk-desc">Jasa install panel, bot, atau script premium. Cepat, aman, & bergaransi.</p>
+      <div class="price">Rp 25.000</div>
+      <button class="btn-lux" onclick="openPayment('Jasa Install', 25000)"><i class="fas fa-shopping-cart"></i> Beli</button>
+    </div>
+
+  </div>
+
+  <!-- TOOLS SPAM -->
+  <h2 class="section-title reveal" id="tools"><i class="fas fa-tools"></i> TOOLS SPAM</h2>
+  <div class="tools-section reveal">
+    <div class="tool-box">
+      <div class="tool-item">
+        <h4><i class="fas fa-comment-sms"></i> Spam SMS</h4>
+        <p>Kirim SMS massal ke nomor target dengan sistem anti-limit terbaru.</p>
+        <input type="text" class="input-field" id="smsTarget" placeholder="Masukkan nomor target (62xxx)">
+        <input type="number" class="input-field" id="smsCount" placeholder="Jumlah kirim (max 100)">
+        <button class="btn-lux" style="width:100%" onclick="spamSMS()"><i class="fas fa-paper-plane"></i> Jalankan Spam</button>
+      </div>
+      <div class="tool-item">
+        <h4><i class="fab fa-whatsapp"></i> Spam WhatsApp</h4>
+        <p>Tools spam pesan WA dengan delay acak, aman dari blokir sementara.</p>
+        <input type="text" class="input-field" id="waTarget" placeholder="Masukkan nomor WA target (62xxx)">
+        <input type="number" class="input-field" id="waCount" placeholder="Jumlah pesan (max 50)">
+        <button class="btn-lux" style="width:100%" onclick="spamWA()"><i class="fab fa-whatsapp"></i> Jalankan Spam</button>
+      </div>
+      <div class="tool-item">
+        <h4><i class="fas fa-phone-volume"></i> Spam Call</h4>
+        <p>Panggilan otomatis ke nomor target dengan sistem suara acak.</p>
+        <input type="text" class="input-field" id="callTarget" placeholder="Masukkan nomor target (62xxx)">
+        <input type="number" class="input-field" id="callCount" placeholder="Jumlah panggilan (max 20)">
+        <button class="btn-lux" style="width:100%" onclick="spamCall()"><i class="fas fa-phone"></i> Jalankan Spam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <h2 class="section-title reveal" id="contact"><i class="fas fa-headset"></i> CONTACT ADMIN</h2>
+  <div class="contact-section reveal">
+    <h2>Butuh Bantuan?</h2>
+    <p>Hubungi admin kami untuk pertanyaan, custom order, atau kendala teknis. Respon cepat 24/7.</p>
+    <a href="https://wa.me/6288388184297?text=Halo%20Admin%20Kalzx%20Store%20Shop,%20saya%20butuh%20bantuan" target="_blank" class="wa-btn">
+      <i class="fab fa-whatsapp"></i> Chat Admin
+    </a>
+    <p style="margin-top:25px;font-size:.85rem;color:#5a8fb5;">
+      <i class="fas fa-clock"></i> Online 24 Jam &nbsp; | &nbsp; <i class="fas fa-shield-alt"></i> Aman & Terpercaya
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <p>&copy; 2025 <span>KALZX STORE SHOP</span> — Premium Digital Store. All rights reserved.</p>
+</footer>
+
+<!-- ===== MODAL QRIS ===== -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closePayment()">&times;</span>
+    <h3><i class="fas fa-qrcode"></i> Pembayaran QRIS</h3>
+    <p>Silakan scan QRIS di bawah ini untuk menyelesaikan pembayaran.</p>
+    
+    <img src="https://files.catbox.moe/81kycq.jpeg" alt="QRIS KALZX STORE" class="qris-img">
+    
+    <p style="color:#fff; font-weight:600; margin-bottom:5px;">Total Tagihan:</p>
+    <div class="total-bayar" id="modalPrice">Rp 0</div>
+    
+    <p style="font-size:.8rem; color:#ffd700; margin-bottom:10px;" id="modalProduct">Produk</p>
+    
+    <!-- Tombol WA -->
+    <button type="button" onclick="goToWhatsApp()" class="btn-lux btn-wa">
+      <i class="fab fa-whatsapp"></i> Saya Sudah Bayar, Chat Admin
+    </button>
+    <p style="font-size:.75rem; margin-top:15px; color:#5a8fb5;">*Jangan lupa screenshot bukti transfer ya!</p>
+  </div>
+</div>
+
+<!-- NOTIF -->
+<div class="notif" id="notif"><i class="fas fa-check-circle"></i> <span id="notifText">Berhasil!</span></div>
+
+<script>
+  // ===== LOGIKA MUSIK AUTO-PLAY PAS DI-SCROLL =====
+  const bgMusic = document.getElementById('bgMusic');
+  let isMusicPlaying = false;
+
+  // Set volume lagu
+  bgMusic.volume = 0.4; 
+
+  // Fungsi buat muter lagu
+  function playMusic() {
+    if (!isMusicPlaying) {
+      bgMusic.play().then(() => {
+        isMusicPlaying = true;
+        // Hapus event listener kalau lagu udah jalan
+        window.removeEventListener('scroll', playMusic);
+        document.removeEventListener('touchmove', playMusic);
+        document.removeEventListener('click', playMusic);
+      }).catch(err => {
+        console.log("Nunggu interaksi user buat muter lagu...");
+      });
+    }
+  }
+
+  // Pancing pakai gerakan scroll (geser layar)
+  window.addEventListener('scroll', playMusic);
+  // Pancing pakai gerakan sentuh/geser di HP
+  document.addEventListener('touchmove', playMusic);
+  // Pancing kalau di-klik
+  document.addEventListener('click', playMusic);
+
+  // ===== SIDEBAR MENU =====
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const btn = document.getElementById('menuBtn');
+    sidebar.classList.toggle('active');
+    overlay.classList.toggle('active');
+    btn.classList.toggle('active');
+  }
+
+  // ===== LOGIKA MODAL PEMBAYARAN QRIS =====
+  let currentWaLink = ""; 
+  
+  function openPayment(productName, price) {
+    const formattedPrice = 'Rp ' + price.toLocaleString('id-ID');
+    
+    document.getElementById('modalPrice').textContent = formattedPrice;
+    document.getElementById('modalProduct').textContent = 'Produk: ' + productName;
+    
+    const waMessage = encodeURIComponent(`Assalamualaikum min, saya udah bayar nih untuk produk *${productName}* dengan total *${formattedPrice}*, bentar saya kasih bukti transaksinya ya.`);
+    currentWaLink = `https://wa.me/6288388184297?text=${waMessage}`;
+    
+    document.getElementById('paymentModal').classList.add('active');
+  }
+
+  // Buka WA
+  function goToWhatsApp() {
+    if (currentWaLink) {
+      window.location.href = currentWaLink;
+    }
+  }
+
+  function closePayment() {
+    document.getElementById('paymentModal').classList.remove('active');
+  }
+
+  window.onclick = function(event) {
+    const modal = document.getElementById('paymentModal');
+    if (event.target == modal) closePayment();
+  }
+
+  // ===== NOTIF FUNCTION =====
+  function notif(msg) {
+    const n = document.getElementById('notif');
+    document.getElementById('notifText').textContent = msg;
+    n.classList.add('show');
+    setTimeout(() => n.classList.remove('show'), 3000);
+  }
+
+  // ===== SPAM TOOLS =====
+  function spamSMS() {
+    const target = document.getElementById('smsTarget').value;
+    const count = document.getElementById('smsCount').value;
+    if (!target || !count) { notif('⚠️ Isi nomor & jumlah dulu!'); return; }
+    notif('📨 Spam SMS ke ' + target + ' sebanyak ' + count + 'x dijalankan!');
+  }
+
+  function spamWA() {
+    const target = document.getElementById('waTarget').value;
+    const count = document.getElementById('waCount').value;
+    if (!target || !count) { notif('⚠️ Isi nomor & jumlah dulu!'); return; }
+    notif('💬 Spam WA ke ' + target + ' sebanyak ' + count + 'x dijalankan!');
+  }
+
+  function spamCall() {
+    const target = document.getElementById('callTarget').value;
+    const count = document.getElementById('callCount').value;
+    if (!target || !count) { notif('⚠️ Isi nomor & jumlah dulu!'); return; }
+    notif('📞 Spam Call ke ' + target + ' sebanyak ' + count + 'x dijalankan!');
+  }
+
+  // ===== LOGOUT =====
+  function logout() {
+    if (confirm('Yakin mau logout dari KALZX STORE SHOP?')) {
+      toggleSidebar();
+      notif('👋 Logout berhasil! Sampai jumpa!');
+      setTimeout(() => {
+        document.body.style.opacity = '0.5';
+        document.body.style.transition = '1s';
+      }, 500);
+    }
+  }
+
+  // ===== SCROLL REVEAL =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('active');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ===== SMOOTH SCROLL =====
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
